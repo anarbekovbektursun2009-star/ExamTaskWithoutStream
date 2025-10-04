@@ -16,89 +16,137 @@ import java.util.function.DoubleBinaryOperator;
 public class PatientDaoServiceImpl implements PatientsDaoService {
     @Override
     public String addPatientsToHospital(Long id, List<Patient> patients) {
-        for (Hospital hospital:Database.hospitalBase){
-            if(hospital.getId().equals(id)){
-                hospital.setPatients(patients);
-                Database.patientsBase.addAll(patients);
+        try {
+            for (Hospital hospital : Database.hospitalBase) {
+                if (hospital.getId().equals(id)) {
+                    hospital.setPatients(patients);
+
+                    return "Patient succes added to Hospiatal with id" + id;
+                }
             }
+            throw new RuntimeException("Госпиталя с таким id нет!");
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
-        return "Patient succes added to Hospiatal with id"+id;
+        return " ";
     }
 
     @Override
     public Patient getPatientById(Long id) {
-        for (Patient patient: Database.patientsBase){
-            if (patient.getId().equals(id)){
-                return patient;
+        try {
+            for (Hospital hospital : Database.hospitalBase) {
+                for (Patient patient : hospital.getPatients()) {
+                    if (patient.getId().equals(id)) {
+                        return patient;
+                    }
+                }
             }
+            throw new RuntimeException("Пациента с таким ID нет!");
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            return null;
         }
-        return null;
     }
 
     @Override
     public Map<Integer, Patient> getPatientsByAge() {
         Map<Integer, Patient> sortedPatients = new TreeMap<>();
-        for (Patient patient : Database.patientsBase) {
-            sortedPatients.put(patient.getAge(), patient);
+        for (Hospital hospital : Database.hospitalBase) {
+            for (Patient patient : hospital.getPatients()) {
+                sortedPatients.put(patient.getAge(), patient);
+            }
         }
         return sortedPatients;
     }
 
     @Override
     public List<Patient> sortPatientsByAge(String ascOrDesc) {
-        List<Patient> patients = new ArrayList<>(Database.patientsBase);
-        for (int i = 0; i < patients.size(); i++) {
-            for (int j = 0; j < patients.size() - 1; j++) {
-                boolean condition;
-                if (ascOrDesc.equalsIgnoreCase("asc")) {
-                    condition = patients.get(j).getAge() > patients.get(j + 1).getAge();
-                } else {
-                    condition = patients.get(j).getAge() < patients.get(j + 1).getAge();
-                }
+        for (Hospital hospital : Database.hospitalBase) {
+            List<Patient> patients = new ArrayList<>(hospital.getPatients());
+            for (int i = 0; i < patients.size(); i++) {
+                for (int j = 0; j < patients.size() - 1; j++) {
+                    boolean condition;
+                    if (ascOrDesc.equalsIgnoreCase("asc")) {
+                        condition = patients.get(j).getAge() > patients.get(j + 1).getAge();
+                    } else {
+                        condition = patients.get(j).getAge() < patients.get(j + 1).getAge();
+                    }
 
-                if (condition) {
-                    Patient temp = patients.get(j);
-                    patients.set(j, patients.get(j + 1));
-                    patients.set(j + 1, temp);
+                    if (condition) {
+                        Patient temp = patients.get(j);
+                        patients.set(j, patients.get(j + 1));
+                        patients.set(j + 1, temp);
+                    }
                 }
             }
+            return patients;
         }
-        return patients;
+        return null;
     }
 
     @Override
-    public String add(Patient patient) {
-        Database.patientsBase.add(patient);
-        return "Patient succes added to Databse";
+    public String add(Long hospitalId, Patient patient) {
+        try {
+            for (Hospital hospital : Database.hospitalBase) {
+                if (hospital.getId().equals(hospitalId)) {
+                    List<Patient> patients = hospital.getPatients();
+                    if (patients == null) {
+                        patients = new ArrayList<>();
+                    }
+                    patients.add(patient);
+                    hospital.setPatients(patients);
+                    return "Patient successfully added to Hospital with Id " + hospitalId;
+                }
+            }
+            throw new RuntimeException("Hospital with Id " + hospitalId + " not found!");
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+        return " ";
     }
 
     @Override
     public void removeById(Long id) {
-        Patient toDelete=null;
-        for (Patient patient:Database.patientsBase){
-            if (patient.getId().equals(id)){
-                toDelete = patient;
-                break;
+        try {
+            Patient toDelete = null;
+            for (Hospital hospital : Database.hospitalBase) {
+                for (Patient patient : hospital.getPatients()) {
+                    if (patient.getId().equals(id)) {
+                        toDelete = patient;
+                        break;
+                    }
+                    if (toDelete != null) {
+                        System.out.println("Patient with id" + id + " succes deleted");
+                    }
+                }
             }
-        }
-        if (toDelete != null) {
-            Database.patientsBase.remove(toDelete);
-            System.out.println("Patient by id" + id + " succes deleted");
+            throw new RuntimeException("Not found patient with this " + id + " Id");
+        } catch (Exception e) {
+            System.out.println();
         }
     }
 
     @Override
     public String updateById(Long id, Patient newPatient) {
-        for(Patient patient:Database.patientsBase){
-            if (patient.getId().equals(id)){
-                patient.setId(newPatient.getId());
-                patient.setFirstName(newPatient.getFirstName());
-                patient.setLastName(newPatient.getLastName());
-                patient.setAge(newPatient.getAge());
-                patient.setGender(newPatient.getGender());
+        try {
+            for (Hospital hospital : Database.hospitalBase) {
+                for (Patient patient : hospital.getPatients()) {
+                    if (patient.getId().equals(id)) {
+                        patient.setId(newPatient.getId());
+                        patient.setFirstName(newPatient.getFirstName());
+                        patient.setLastName(newPatient.getLastName());
+                        patient.setAge(newPatient.getAge());
+                        patient.setGender(newPatient.getGender());
+
+                        return "Patient with id:" + id + " succes updated";
+                    }
+                }
             }
+            throw new RuntimeException("Not found patient with this " + id + " Id");
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
-        return "Patient with id:"+id+" succes updated";
+        return " ";
     }
-    }
+}
 

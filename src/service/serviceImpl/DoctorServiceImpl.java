@@ -7,92 +7,43 @@ import models.Doctor;
 import models.Hospital;
 import service.DoctorService;
 
+import javax.xml.crypto.Data;
 import java.util.List;
 
 public class DoctorServiceImpl implements DoctorService {
     private final DoctorDaoServiceImpl doctorDaoService=new DoctorDaoServiceImpl();
     @Override
     public Doctor findDoctorById(Long id) {
-        try {
-            for (Doctor doctor: Database.doctortBase) {
-                if (doctor.getId().equals(id)) {
-                    return doctorDaoService.findDoctorById(id);
-                }
-            }throw new RuntimeException("Not found Doctor with this id:" + id);
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
-        return null;
+        return doctorDaoService.findDoctorById(id);
     }
 
     @Override
     public String assignDoctorToDepartment(Long departmentId, List<Long> doctorsId) {
-        doctorDaoService.assignDoctorToDepartment(departmentId,doctorsId);
-        return "Doctors succes added to departament with id:"+departmentId;
+        return doctorDaoService.assignDoctorToDepartment(departmentId,doctorsId);
     }
 
     @Override
     public List<Doctor> getAllDoctorsByHospitalId(Long id) {
-        try {
-            for (Hospital hospital: Database.hospitalBase) {
-                if (hospital.getId().equals(id)) {
-                    return doctorDaoService.getAllDoctorsByHospitalId(id);
-                } else {
-                    throw new RuntimeException("Not found hospital with this id:" + id);
-                }
-            }
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
-        return null;
+        return doctorDaoService.getAllDoctorsByHospitalId(id);
     }
 
     @Override
     public List<Doctor> getAllDoctorsByDepartmentId(Long id) {
-        try {
-            for (Department department: Database.departmentBase) {
-                if (department.getId().equals(id)) {
-                    return doctorDaoService.getAllDoctorsByDepartmentId(id);
-                } else {
-                    throw new RuntimeException("Not found department with this id:" + id);
-                }
-            }
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
-        return null;
+        return doctorDaoService.getAllDoctorsByDepartmentId(id);
     }
 
     @Override
-    public String add(Doctor doctor) {
-        doctorDaoService.add(doctor);
-        return "";
+    public String add(Long hospitalId,Doctor doctor) {
+        return doctorDaoService.add(hospitalId,doctor);
     }
 
     @Override
     public void removeById(Long id) {
-        try {
-            for (Doctor doctor: Database.doctortBase) {
-                if (doctor.getId().equals(id)) {
-                    doctorDaoService.removeById(id);
-                }
-            }throw new RuntimeException("Not found Doctor with this id:" + id);
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
+        doctorDaoService.removeById(id);
     }
 
     @Override
     public String updateById(Long id, Doctor newDoctor) {
-        try {
-            for (Doctor doctor: Database.doctortBase) {
-                if (doctor.getId().equals(id)) {
-                    doctorDaoService.updateById(id,newDoctor);
-                }
-            }throw new RuntimeException("Not found Doctor with this id:" + id);
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
-        return "";
+        return doctorDaoService.updateById(id,newDoctor);
     }
 }

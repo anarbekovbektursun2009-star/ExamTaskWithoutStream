@@ -44,9 +44,6 @@ public class HospitalDaoServiceImpl implements HospitalDaoService {
     @Override
     public Map<String, Hospital> getAllHospitalByAddress(String address) {
         Map<String, Hospital> result = new LinkedHashMap<>();
-
-
-
         for (int i = 0; i < Database.hospitalBase.size() - 1; i++) {
             for (int j = i + 1; j < Database.hospitalBase.size(); j++) {
                 if (Database.hospitalBase.get(i).getAddress().compareTo(Database.hospitalBase.get(j).getAddress()) > 0) {

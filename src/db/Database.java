@@ -10,7 +10,4 @@ import java.util.List;
 
 public class Database {
     public static List<Hospital>hospitalBase=new ArrayList<>();
-    public static List<Department>departmentBase=new ArrayList<>();
-    public static List<Doctor>doctortBase=new ArrayList<>();
-    public static List<Patient>patientsBase=new ArrayList<>();
 }

@@ -3,7 +3,7 @@ package daoService;
 import java.util.List;
 
 public interface GenericDaoService <T>{
-    String add(T t);
+    String add(Long hospitalId,T t);
 
     void removeById(Long id);
 

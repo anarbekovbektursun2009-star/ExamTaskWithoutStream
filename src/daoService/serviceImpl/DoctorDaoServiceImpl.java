@@ -14,100 +14,145 @@ import java.util.List;
 public class DoctorDaoServiceImpl implements DoctorDaoService {
     @Override
     public Doctor findDoctorById(Long id) {
-        for (Doctor doctor:Database.doctortBase){
-            if (doctor.getId().equals(id)){
-                return doctor;
+        try {
+            for (Hospital hospital : Database.hospitalBase) {
+                for (Doctor doctor : hospital.getDoctors()) {
+                    if (doctor.getId().equals(id)) {
+                        return doctor;
+                    }
+                }
             }
+            throw new RuntimeException("Доктора с таким ID нет!");
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            return null;
         }
-        return null;
     }
 
     @Override
     public String assignDoctorToDepartment(Long departmentId, List<Long> doctorsId) {
-        for (Hospital hospital : Database.hospitalBase) {
-            for (Department department : hospital.getDepartments()) {
-                if (department.getId().equals(departmentId)) {
-                    if (department.getDoctors() == null) {
-                        department.setDoctors(new ArrayList<>()); // null болбош үчүн
-                    }
-
-                    List<Doctor> doctorsToAssign = new ArrayList<>();
-                    for (Long docId : doctorsId) {
-                        Doctor doctor = findDoctorById(docId); // бул методду сен иштеп чыгышың керек
-                        if (doctor != null) {
-                            // Дубликат чыкпаш үчүн текшерүү
-                            if (!department.getDoctors().contains(doctor)) {
-                                doctorsToAssign.add(doctor);
+        try {
+            for (Hospital hospital : Database.hospitalBase) {
+                for (Department department : hospital.getDepartments()) {
+                    if (department.getId().equals(departmentId)) {
+                        for (Doctor doctor : hospital.getDoctors()) {
+                            if (doctorsId.contains(doctor.getId())) {
+                                department.getDoctors().add(doctor);
                             }
-                        } else {
-                            System.out.println("Doctor with id " + docId + " not found!");
                         }
+                        return "Doctors successfully added to department with id " + departmentId;
                     }
-
-                    if (doctorsToAssign.isEmpty()) {
-                        return "No doctors assigned. All doctor IDs were invalid or already exist.";
-                    }
-
-                    department.getDoctors().addAll(doctorsToAssign);
-                    return "Doctors successfully assigned to department " + department.getDepartmentName();
                 }
             }
+            throw new RuntimeException("Department with id " + departmentId + " not found.");
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            return "Error occurred while assigning doctors to department.";
         }
-        return "Department with id " + departmentId + " not found!";
     }
 
     @Override
     public List<Doctor> getAllDoctorsByHospitalId(Long id) {
-        for (Hospital hospital:Database.hospitalBase){
-            if (hospital.getId().equals(id)){
-                return hospital.getDoctors();
+        try {
+            for (Hospital hospital : Database.hospitalBase) {
+                if (hospital.getId().equals(id)) {
+                    if (hospital.getDoctors()==null||hospital.getDoctors().isEmpty()) {
+                        System.out.println("В этом госпитале докторов пока нет.");
+                        return new ArrayList<>();
+                    }
+                    return hospital.getDoctors();
+                }
             }
+            throw new RuntimeException ("Госпиталя с таким айди нет!");
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
         return null;
     }
 
     @Override
     public List<Doctor> getAllDoctorsByDepartmentId(Long id) {
-        for (Department department:Database.departmentBase){
-            if (department.getId().equals(id)){
-                return department.getDoctors();
+        try {
+            for (Hospital hospital: Database.hospitalBase){
+                for (Department department : hospital.getDepartments()) {
+                if (department.getId().equals(id)) {
+                    if (department.getDoctors() == null || department.getDoctors().isEmpty()) {
+                        throw new RuntimeException("В этом департаменте докторов пока нет.");
+                    }
+                    return department.getDoctors();
+                }
             }
+            }
+            throw new RuntimeException("Департамента с таким айди нет!");
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
         return null;
     }
 
     @Override
-    public String add(Doctor doctor) {
-        Database.doctortBase.add(doctor);
-        return "Doctor succes added";
+    public String add(Long hospitalId, Doctor doctor) {
+        try {
+            for (Hospital hospital : Database.hospitalBase) {
+                if (hospital.getId().equals(hospitalId)) {
+                    List<Doctor> doctors = hospital.getDoctors();
+                    if (doctors == null) {
+                        doctors = new ArrayList<>();
+                        hospital.setDoctors(doctors);
+                    }
+                    doctors.add(doctor);
+                    return "Doctor successfully added!";
+                }
+            }
+
+            throw new RuntimeException("Hospital with id " + hospitalId + " not found!");
+
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+        return null;
     }
 
     @Override
     public void removeById(Long id) {
-        Doctor toDelete=null;
-        for (Doctor doctor:Database.doctortBase){
-            if (doctor.getId().equals(id)){
-                toDelete = doctor;
-                break;
-            }
-        }
-        if (toDelete != null) {
-            Database.doctortBase.remove(toDelete);
-            System.out.println("Doctor by id" + id + " succes deleted");
+        try {
+            Doctor toDelete=null;
+            for (Hospital hospital:Database.hospitalBase){
+                for (Doctor doctor:hospital.getDoctors()){
+                    if (doctor.getId().equals(id)){
+                        toDelete = doctor;
+                        break;
+                    }
+                    if (toDelete!=null) {
+                        System.out.println("Doctor with id" + id + " succes deleted");
+                    }
+                }
+            }throw new RuntimeException("Not found doctor with this "+id+" Id");
+        }catch (Exception e){
+            System.out.println();
         }
     }
 
     @Override
     public String updateById(Long id, Doctor newDoctor) {
-        for(Doctor doctor:Database.doctortBase){
+        try {
+        for (Hospital hospital:Database.hospitalBase){
+        for(Doctor doctor:hospital.getDoctors()){
             if (doctor.getId().equals(id)){
                 doctor.setId(newDoctor.getId());
                 doctor.setFirstName(newDoctor.getFirstName());
                 doctor.setLastName(newDoctor.getLastName());
                 doctor.setGender(newDoctor.getGender());
                 doctor.setExperienceYear(newDoctor.getExperienceYear());
+
+                return "Doctor with id:"+id+" succes updated";
             }
         }
-        return "Doctor with id:"+id+" succes updated";
+         }throw new RuntimeException("Not found doctor with this "+id+" Id");
+        }catch (Exception e){
+            System.out.println(e.getMessage());
+        }
+
+        return " ";
     }
 }

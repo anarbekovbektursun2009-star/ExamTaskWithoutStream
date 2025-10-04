@@ -1,27 +1,24 @@
 package db;
 
-import javax.print.Doc;
-
 public class GenerateId {
-    private static Long HospitalId=0L;
+    private static Long hospitalId = 0L;
+    private static Long departmentId = 0L;
+    private static Long doctorId = 0L;
+    private static Long patientId = 0L;
 
-    public static Long getHospitalId(){
-        return ++HospitalId;
+    public static Long getHospitalId() {
+        return ++hospitalId;
     }
 
-    private static Long DepartamentId=0L;
-
-    public static Long getDepartamentId(){
-        return ++DepartamentId;
+    public static Long getDepartmentId() {
+        return ++departmentId;
     }
-    private static Long DoctorId=0L;
 
-    public static Long getDoctorId(){
-        return ++DoctorId;
+    public static Long getDoctorId() {
+        return ++doctorId;
     }
-    private static Long patientId=0L;
 
-    public static Long getpatientId(){
+    public static Long generatePatientId() {
         return ++patientId;
     }
 }

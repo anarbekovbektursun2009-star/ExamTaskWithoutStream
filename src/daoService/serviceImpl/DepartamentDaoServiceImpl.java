@@ -5,60 +5,94 @@ import db.Database;
 import models.Department;
 import models.Hospital;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class DepartamentDaoServiceImpl implements DepartamentDaoService  {
 
     @Override
-    public List<Department> getAllDepartmentByHospital(Long id) {
-        for (Hospital hospital:Database.hospitalBase){
-            if (hospital.getId().equals(id)){
-                return hospital.getDepartments();
+    public List<Department> getAllDepartmentByHospital(Long hospid) {
+        try {
+            for (Hospital hospital : Database.hospitalBase) {
+                if (hospital.getId().equals(hospid)) {
+                    return hospital.getDepartments();
+                }
             }
+            throw new RuntimeException("Госпиталя с таким id нет!");
+        }catch (Exception e){
+            System.out.println(e.getMessage());
         }
         return null;
     }
 
     @Override
     public Department findDepartmentByName(String name) {
-        for (Department department: Database.departmentBase){
-            if (department.getDepartmentName().equals(name)){
-                return department;
+        try {
+        for (Hospital hospital:Database.hospitalBase){
+            for (Department department: hospital.getDepartments()){
+                if (department.getDepartmentName().equals(name)){
+                    return department;
+                }
             }
+        } throw new RuntimeException("Такого департамента нет! Введите правильное название!");
+        }catch (Exception e){
+            System.out.println(e.getMessage());
         }
         return null;
     }
 
     @Override
-    public String add(Department department) {
-        Database.departmentBase.add(department);
-        return "Department succes added!";
+    public String add(Long hospitalId,Department department) {
+        try {
+        for (Hospital hospital : Database.hospitalBase) {
+            if (hospital.getId().equals(hospitalId)) {
+                hospital.getDepartments().add(department);
+                return "Department successfully added!";
+            }
+        }throw new RuntimeException("Hospital with id " + hospitalId +" not found!");
+        }catch (Exception e){
+            System.out.println(e.getMessage());
+        }
+        return " ";
     }
 
     @Override
     public void removeById(Long id) {
+        try {
         Department toDelete=null;
-        for (Department department :Database.departmentBase){
-            if (department.getId().equals(id)){
-                toDelete = department;
-                break;
-            }
-        }
-        if (toDelete != null) {
-            Database.departmentBase.remove(toDelete);
-            System.out.println("Department with id" + id + " succes deleted");
+        for (Hospital hospital:Database.hospitalBase){
+              for (Department department:hospital.getDepartments()){
+                    if (department.getId().equals(id)){
+                      toDelete = department;
+                      break;
+                    }
+                   if (toDelete != null) {
+
+                System.out.println("Department with id" + id + " succes deleted");
+                   }
+              }
+        }throw new RuntimeException("Not found departmnet with this "+id+" Id");
+        }catch (Exception e){
+            System.out.println();
         }
     }
 
     @Override
     public String updateById(Long id, Department newDepartment) {
-        for (Department department:Database.departmentBase){
+        try {
+        for (Hospital hospital: Database.hospitalBase){
+        for (Department department:hospital.getDepartments()){
             if (department.getId().equals(id)){
                 department.setId(newDepartment.getId());
                 department.setDepartmentName(newDepartment.getDepartmentName());
+                return "Department with id:"+id+" succes updated";
             }
         }
-        return "Department with id:"+id+" succes updated";
+        }throw new RuntimeException("Not found departmnet with this "+id+" Id");
+        }catch (Exception e){
+            System.out.println(e.getMessage());
+        }
+        return " ";
     }
 }
 

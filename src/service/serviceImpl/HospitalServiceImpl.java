@@ -14,22 +14,12 @@ public class HospitalServiceImpl implements HospitalService {
    private final HospitalDaoServiceImpl hospitalDaoService=new HospitalDaoServiceImpl();
     @Override
     public String addHospital(Hospital hospital) {
-        hospitalDaoService.addHospital(hospital);
-        return "Hospital succes added!";
+       return hospitalDaoService.addHospital(hospital);
     }
 
     @Override
     public Hospital findHospitalById(Long id) {
-        try {
-            for (Hospital hospital: Database.hospitalBase) {
-                if (hospital.getId().equals(id)) {
-                    return hospitalDaoService.findHospitalById(id);
-                }
-            }throw new RuntimeException("Not found Hospital with this id:" + id);
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
-        return null;
+        return hospitalDaoService.findHospitalById(id);
     }
 
     @Override
@@ -39,44 +29,17 @@ public class HospitalServiceImpl implements HospitalService {
 
     @Override
     public List<Patient> getAllPatientFromHospital(Long id) {
-        try {
-            for (Hospital hospital: Database.hospitalBase) {
-                if (hospital.getId().equals(id)) {
-                    return hospitalDaoService.getAllPatientFromHospital(id);
-                }
-            }throw new RuntimeException("Not found Hospital with this id:" + id);
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
-        return null;
+        return hospitalDaoService.getAllPatientFromHospital(id);
     }
 
     @Override
     public String deleteHospitalById(Long id) {
-        try {
-            for (Hospital hospital: Database.hospitalBase) {
-                if (hospital.getId().equals(id)) {
-                    return hospitalDaoService.deleteHospitalById(id);
-                }
-            }throw new RuntimeException("Not found Hospital with this id:" + id);
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
-        return "";
+       return hospitalDaoService.deleteHospitalById(id);
     }
 
     @Override
     public Map<String, Hospital> getAllHospitalByAddress(String address) {
-        try {
-            for (Hospital hospital: Database.hospitalBase) {
-                if (hospital.getAddress().equals(address)) {
-                    return hospitalDaoService.getAllHospitalByAddress(address);
-                }
-            } throw new RuntimeException("Not found Hospital with this address:" + address);
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
-        return null;
+      return hospitalDaoService.getAllHospitalByAddress(address);
     }
 
 }
